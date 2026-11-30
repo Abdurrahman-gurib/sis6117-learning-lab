@@ -20,9 +20,8 @@ function shuffle(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1;
 /* fixed mock tests: every question of the bank is used exactly once across the mocks */
 const NM = 12;
 const MOCKS = (() => {
-  const r = rng(6117), per = TOPICS.map(t => shuffle(byTopic(t.id), r)), L = [];
-  for (let k = 0; per.some(p => p.length > k); k++) per.forEach(p => { if (p[k]) L.push(p[k]); });
-  return Array.from({ length: NM }, (_, m) => shuffle(L.filter((_, i) => i % NM === m), rng(100 + m)));
+  const r = rng(6117), per = TOPICS.map(t => shuffle(byTopic(t.id), r)), each = 40 / TOPICS.length;
+  return Array.from({ length: NM }, (_, m) => shuffle(per.flatMap(p => Array.from({ length: each }, (_, k) => p[(m * each + k) % p.length])), rng(100 + m)));
 })();
 
 /* ---------- small UI helpers ---------- */
@@ -77,12 +76,12 @@ function mountQuiz(container, qs, o) {
 /* ================= VIEWS ================= */
 const VIEWS = {};
 let TICK = null;
-const NAV = [["mocks", "MCQ", "MCQ mock tests", "--c-mock", `${NM} timed tests`], ["random", "RND", "Random mixed mock", "--c-mock", "new questions every time"], ["scen", "SCN", "Scenario mocks", "--c-ca", `${SCEN.length} cases, chapters mixed`], ["steps", "STP", "Step-by-step worked", "--c-ont", "calculations and diagrams"], ["calcq", "NUM", "Calculation drill", "--c-lab", "random numbers, full working"], ["papers", "WRT", "Written mock papers", "--c-paper", "4 × 10 marks, model answers"], ["drill", "DRL", "Custom drill", "--c-exam", "pick topics, random questions"], ["lab", "CAL", "Calculation lab", "--c-lab", "metrics, neuron, k-means, CNN"], ["cheat", "KEY", "Last-minute sheet", "--c-cheat", "everything on one page"]];
+const NAV = [["mocks", "MCQ", "MCQ mock tests", "--c-mock", `${NM} tests × 40 MCQs, like the real test`], ["random", "RND", "Random mixed mock", "--c-mock", "new questions every time"], ["scen", "SCN", "Scenario mocks", "--c-ca", `${SCEN.length} cases, chapters mixed`], ["steps", "STP", "Step-by-step worked", "--c-ont", "calculations and diagrams"], ["calcq", "NUM", "Calculation drill", "--c-lab", "random numbers, full working"], ["papers", "WRT", "Written mock papers", "--c-paper", "4 × 10 marks, model answers"], ["drill", "DRL", "Custom drill", "--c-exam", "pick topics, random questions"], ["lab", "CAL", "Calculation lab", "--c-lab", "metrics, neuron, k-means, CNN"], ["cheat", "KEY", "Last-minute sheet", "--c-cheat", "everything on one page"]];
 
 VIEWS.home = { c: "--c-home", html() {
   const tot = ALL.length, right = TOPICS.reduce((s, t) => s + topicScore(t.id).right, 0);
   return heroHTML("6117", `<span class="tag">${IC.pin}MSc AI · UoM · 2026/27 · Semester I</span>${srcTag("Modulle Catalog SIS 6117_2026.pdf")}`, "Machine Learning, ready for the test",
-    `Ten chapters, one for each lecture week. Read the notes, then prove it: <b>${tot} multiple-choice questions</b>, <b>${NM} timed MCQ mock tests</b>, <b>${SCEN.length} scenario mocks</b>, unlimited <b>random mixed mocks</b> and <b>${PAPERS.length} written mock papers</b> with step-by-step answers. Answers stay hidden until you choose.`) +
+    `Ten chapters, one for each lecture week. Read the notes, then prove it: <b>${tot} multiple-choice questions</b>, <b>${NM} timed mock tests of 40 MCQs (the real test format)</b>, <b>${SCEN.length} scenario mocks</b>, unlimited <b>random mixed mocks</b> and <b>${PAPERS.length} written mock papers</b> with step-by-step answers. Answers stay hidden until you choose.`) +
   block("Start", "How to use this site", `<div class="grid3">
     <div class="mini"><span class="k">1 · Learn</span><p>Open a chapter. Every section names the lecture file and slides it comes from. Flip the key-word cards.</p></div>
     <div class="mini"><span class="k">2 · Check</span><p>Answer the chapter questions. Pick an option and the site tells you right or wrong, shows the correct answer and explains why.</p></div>
@@ -103,7 +102,8 @@ VIEWS.home = { c: "--c-home", html() {
     ["LLM, Generative AI", '<a href="#t/llm">Chapter 10</a>'],
     ["All 4 learning outcomes", "Quoted at the top of each chapter page"]]), "", srcTag("Modulle Catalog SIS 6117_2026.pdf")) +
   block("Facts", "What the module catalogue says about the assessment", TB(["Item", "Detail"], [
-    ["Test", "60% of the module. Assignments 40% (Assignment 1: 15%, Assignment 2: 25%)."],
+    ["Test", "<b>40 multiple-choice questions only.</b> It counts for 60% of the module; assignments 40% (Assignment 1: 15%, Assignment 2: 25%)."],
+    ["How to practise", 'Every <a href="#mocks">MCQ mock test</a> has exactly 40 questions, 4 from each chapter, like the real test. The <a href="#random">random mixed mock</a> is also 40 questions.'],
     ["Lecturer", "Dr M. Heenaye-Mamode Khan; several slide sets are by Dr Ammar Belatreche."],
     ["Chapter order", "The site follows the lecture files (weeks 1 to 10). The catalogue's module map lists the same topics in a slightly different order (generative AI in week 8, deep learning in weeks 9 and 10)."],
     ["Topics with no slide content", "Agglomerative / divisive clustering, Bayesian networks, regularisation and optimisers are named in the catalogue but barely in the slides. Those sections use standard definitions and are marked with a source note."]]),
@@ -133,7 +133,7 @@ VIEWS.t = { html(id) {
 } };
 
 VIEWS.mocks = { c: "--c-mock", html() {
-  return heroHTML("MCQ", `<span class="tag">${IC.pin}${NM} fixed tests · ${ALL.length} questions in total</span>`, "MCQ mock tests", `Each test mixes all ten chapters and has its own questions: <b>no question is repeated between tests</b>. A clock runs, and your best score is kept.`) +
+  return heroHTML("MCQ", `<span class="tag">${IC.pin}Real test format: 40 MCQs · ${NM} fixed tests</span>`, "MCQ mock tests", `The real test is <b>40 multiple-choice questions</b>, so every mock here is exactly <b>40 MCQs: 4 from each of the ten chapters</b>, calculations included. A 40-minute clock runs and your best score is kept. Switch to "Exam style" to see the answers only at the end, like the real thing.`) +
     block("Tests", "Choose a test", `<div class="cardlist">${MOCKS.map((m, i) => `<a class="mcard" href="#mock/${i + 1}"><b>Mock test ${i + 1}</b><span>${m.length} questions · ${m.length} minutes</span><span class="best">${BEST[i + 1] !== undefined ? "Best: " + BEST[i + 1] + "%" : "Not attempted yet"}</span></a>`).join("")}</div>`) +
     block("More", "Want something different?", `<div class="row"><a class="btn primary" href="#random">Random mixed mock (new every time)</a><a class="btn primary" href="#scen">Scenario mocks</a><a class="btn" href="#drill">Build a custom drill</a><a class="btn" href="#papers">Written papers (4 × 10 marks)</a></div>`);
 } };
@@ -217,7 +217,7 @@ VIEWS.scen = { c: "--c-ca", html(n) {
 /* ---------- random mixed mock: bank + scenarios + freshly generated calculations ---------- */
 VIEWS.random = { c: "--c-mock", html() {
   const qs = shuffle([...shuffle(ALL).slice(0, 24), ...shuffle(SCENQ).slice(0, 8), ...genCalcs(8)]);
-  RUN = runTest(qs, "Random mixed mock", 40, null, `<p class="note">40 questions drawn at random: 24 from the bank, 8 scenario questions and 8 calculations with new numbers. Press "New random mock" for a different paper.</p>`);
+  RUN = runTest(qs, "Random mixed mock", 40, null, `<p class="note">40 MCQs drawn at random, the same length as the real test: 24 from the bank, 8 scenario questions and 8 calculations with new numbers. Press "New random mock" for a different paper.</p>`);
   return RUN.html + `<div class="row"><button class="btn primary" id="rnd-new">New random mock</button><a class="btn" href="#mocks">Fixed mock tests</a></div>`;
 }, mount() { RUN.mount(); $("#rnd-new").onclick = () => route(); } };
 
