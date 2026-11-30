@@ -18,7 +18,7 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 function shuffle(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 /* fixed mock tests: every question of the bank is used exactly once across the mocks */
-const NM = 12;
+const NM = 20;
 const MOCKS = (() => {
   const r = rng(6117), per = TOPICS.map(t => shuffle(byTopic(t.id), r)), each = 40 / TOPICS.length;
   return Array.from({ length: NM }, (_, m) => shuffle(per.flatMap(p => Array.from({ length: each }, (_, k) => p[(m * each + k) % p.length])), rng(100 + m)));
