@@ -103,3 +103,93 @@ PAPERS.push(
     TB(["", "Batch gradient descent", "Stochastic gradient descent"], [["Data per update", "Whole dataset", "One example"], ["Updates per epoch", "One", "As many as there are examples"], ["Speed on big data", "Slow, memory heavy", "Fast, light"], ["Path to minimum", "Smooth, stable", "Noisy, fluctuating"]]), "Q27"]]}
 ]}
 );
+
+/* Extra AdaBoost calculation practice in the style of paper A (not from the lecturer). */
+const ADA_F = FX("ε = Σ weights of misclassified instances &nbsp;·&nbsp; α = ½ · ln((1 − ε) ÷ ε) &nbsp;·&nbsp; new weight = old weight × e^(±α), then divide by the total");
+PAPERS.push(
+{ name: "AdaBoost calculation practice (like paper A)", real: true, tag: "Extra practice · 6 questions · full working",
+  note: "Extra practice written in the style of revision class paper A; these questions are not from the lecturer. Every answer uses the same three formulas:" + ADA_F + "Use the natural log (ln) on your calculator and keep 3 or 4 decimal places.",
+  qs: [
+ { t: "Question 1 · Error, alpha and weight update", m: "10 marks",
+   intro: "A bank trains AdaBoost on 200 labelled transactions, each with an equal initial weight. The first decision stump misclassifies 30 transactions.",
+   parts: [
+  ["State the initial weight of each instance and calculate the weighted classification error of the first stump.", 2, OL([
+    "Initial weight: w = 1 ÷ N = 1 ÷ 200 = <b>0.005</b>.",
+    "ε<sub>1</sub> = 30 × 0.005 = <b>0.15</b>."])],
+  ["Calculate the importance (alpha) of the first stump.", 3, OL([
+    "α<sub>1</sub> = ½ · ln((1 − 0.15) ÷ 0.15) = ½ · ln(0.85 ÷ 0.15) = ½ · ln(5.667).",
+    "ln(5.667) = 1.735.",
+    "α<sub>1</sub> = 0.5 × 1.735 = <b>0.867</b>."])],
+  ["Calculate the new weight of (i) a misclassified instance and (ii) a correctly classified instance, after normalisation.", 5, OL([
+    "e^α = e^0.867 = 2.380 and e^−α = 1 ÷ 2.380 = 0.420.",
+    "Misclassified (weight goes up): 0.005 × 2.380 = 0.01190.",
+    "Correct (weight goes down): 0.005 × 0.420 = 0.00210.",
+    "Total: Z = 30 × 0.01190 + 170 × 0.00210 = 0.357 + 0.357 = 0.714.",
+    "Normalised: misclassified = 0.01190 ÷ 0.714 = <b>0.01667</b>; correct = 0.00210 ÷ 0.714 = <b>0.00294</b>."]) +
+    TIP("Quick check: after normalising, the misclassified instances always hold exactly half of the total weight. 30 × 0.01667 = 0.5 and 170 × 0.00294 = 0.5. So the shortcut is 0.5 ÷ 30 and 0.5 ÷ 170.")]]},
+ { t: "Question 2 · Two full rounds on a small dataset", m: "12 marks",
+   intro: "A dataset has 10 instances with equal initial weights. In round 1 the weak classifier misclassifies 3 instances.",
+   parts: [
+  ["Calculate ε<sub>1</sub> and α<sub>1</sub>.", 4, OL([
+    "Initial weight = 1 ÷ 10 = 0.1.",
+    "ε<sub>1</sub> = 3 × 0.1 = <b>0.30</b>.",
+    "α<sub>1</sub> = ½ · ln(0.70 ÷ 0.30) = ½ · ln(2.333) = ½ × 0.847.",
+    "α<sub>1</sub> = <b>0.424</b>."])],
+  ["Calculate the normalised weights for round 2.", 4, OL([
+    "e^0.424 = 1.528; e^−0.424 = 0.655.",
+    "Misclassified: 0.1 × 1.528 = 0.1528. Correct: 0.1 × 0.655 = 0.0655.",
+    "Total: Z = 3 × 0.1528 + 7 × 0.0655 = 0.458 + 0.458 = 0.917.",
+    "Normalised: misclassified = 0.1528 ÷ 0.917 = <b>0.1667</b>; correct = 0.0655 ÷ 0.917 = <b>0.0714</b>. (Check: 3 × 0.1667 + 7 × 0.0714 = 1.)"])],
+  ["In round 2 the new classifier misclassifies 2 instances, both of which were classified <b>correctly</b> in round 1. Calculate ε<sub>2</sub> and α<sub>2</sub>.", 4, OL([
+    "Use the <b>new</b> weights, not 0.1: each of these two instances weighs 0.0714.",
+    "ε<sub>2</sub> = 2 × 0.0714 = <b>0.143</b>.",
+    "α<sub>2</sub> = ½ · ln((1 − 0.143) ÷ 0.143) = ½ · ln(6) = ½ × 1.792.",
+    "α<sub>2</sub> = <b>0.896</b>. The second classifier has a lower weighted error, so it gets a bigger say than the first (0.896 against 0.424)."]) +
+    TRAP("From round 2 onwards the error is <b>not</b> “number wrong ÷ N”. 2 ÷ 10 = 0.2 is wrong here; you must add the current weights of the misclassified instances.")]]},
+ { t: "Question 3 · Interpreting alpha", m: "8 marks",
+   intro: "Four weak classifiers have weighted errors of 0.10, 0.40, 0.50 and 0.60.",
+   parts: [
+  ["Calculate alpha for each classifier.", 4, TB(["ε", "(1 − ε) ÷ ε", "ln", "α = ½ · ln"], [["0.10", "0.90 ÷ 0.10 = 9", "2.197", "<b>1.099</b>"], ["0.40", "0.60 ÷ 0.40 = 1.5", "0.405", "<b>0.203</b>"], ["0.50", "0.50 ÷ 0.50 = 1", "0", "<b>0</b>"], ["0.60", "0.40 ÷ 0.60 = 0.667", "−0.405", "<b>−0.203</b>"]])],
+  ["Explain what these four values tell you about how AdaBoost treats each classifier.", 4, OL([
+    "ε = 0.10: a strong learner, large positive α, so it has a big say in the final vote.",
+    "ε = 0.40: only slightly better than guessing, small positive α, so a small say.",
+    "ε = 0.50: no better than random guessing, α = 0, so it contributes nothing.",
+    "ε = 0.60: worse than guessing, α is negative, so its vote is counted in reverse. This is why a weak learner must have ε &lt; 0.5."])]]},
+ { t: "Question 4 · The final weighted vote", m: "6 marks",
+   intro: "A trained AdaBoost fraud model has three stumps with α<sub>1</sub> = 0.42, α<sub>2</sub> = 0.65 and α<sub>3</sub> = 1.10. Each stump outputs +1 (fraud) or −1 (legitimate). The final prediction is H(x) = sign(Σ α<sub>t</sub> · h<sub>t</sub>(x)).",
+   parts: [
+  ["For transaction X the stumps predict +1, +1, −1. What is the final prediction?", 3, OL([
+    "Score = 0.42 × (+1) + 0.65 × (+1) + 1.10 × (−1).",
+    "Score = 0.42 + 0.65 − 1.10 = <b>−0.03</b>.",
+    "The sign is negative, so the final prediction is <b>−1: legitimate</b>, even though two of the three stumps voted fraud. The most accurate stump outweighs the other two."])],
+  ["For transaction Y the stumps predict −1, +1, +1. What is the final prediction?", 3, OL([
+    "Score = −0.42 + 0.65 + 1.10.",
+    "Score = <b>+1.33</b>.",
+    "The sign is positive, so the final prediction is <b>+1: fraud</b>."])]]},
+ { t: "Question 5 · Unequal weights: which stump is chosen?", m: "8 marks",
+   intro: "At the start of a round, five instances have the weights 0.1, 0.1, 0.2, 0.2 and 0.4 (instances 1 to 5). Stump A misclassifies instances 1 and 3. Stump B misclassifies only instance 5.",
+   parts: [
+  ["Calculate the weighted error of each stump.", 2, OL([
+    "Stump A: ε = 0.1 + 0.2 = <b>0.30</b>.",
+    "Stump B: ε = <b>0.40</b>."])],
+  ["Which stump does AdaBoost select in this round, and why?", 2, OL([
+    "<b>Stump A</b>, because AdaBoost picks the weak learner with the lowest <b>weighted</b> error (0.30 &lt; 0.40).",
+    "Stump B makes fewer mistakes (1 against 2), but its mistake is on the heaviest instance, one that earlier rounds kept getting wrong."])],
+  ["Calculate alpha for the selected stump and the normalised weights for the next round.", 4, OL([
+    "α = ½ · ln(0.70 ÷ 0.30) = ½ × 0.847 = <b>0.424</b>; e^α = 1.528, e^−α = 0.655.",
+    "Misclassified: instance 1 = 0.1 × 1.528 = 0.1528; instance 3 = 0.2 × 1.528 = 0.3055.",
+    "Correct: instance 2 = 0.1 × 0.655 = 0.0655; instance 4 = 0.2 × 0.655 = 0.1309; instance 5 = 0.4 × 0.655 = 0.2619.",
+    "Total Z = 0.9166. Normalised weights (instances 1 to 5): <b>0.167, 0.071, 0.333, 0.143, 0.286</b>. (Check: they sum to 1, and the misclassified pair holds 0.167 + 0.333 = 0.5.)"])]]},
+ { t: "Question 6 · Working backwards from alpha", m: "6 marks",
+   intro: "The first weak classifier trained on 80 equally weighted instances is given an importance of α = 0.549.",
+   parts: [
+  ["Calculate its weighted classification error.", 4, OL([
+    "Rearrange: 2α = ln((1 − ε) ÷ ε), so (1 − ε) ÷ ε = e^(2α).",
+    "e^(2 × 0.549) = e^1.098 = 3.",
+    "1 − ε = 3ε, so 1 = 4ε.",
+    "ε = <b>0.25</b>. (In general ε = 1 ÷ (1 + e^(2α)).)"])],
+  ["How many instances did it misclassify?", 2, OL([
+    "Each instance has weight 1 ÷ 80 = 0.0125.",
+    "Number misclassified = 0.25 ÷ 0.0125 = <b>20 instances</b> (25% of 80)."])]]}
+]}
+);
