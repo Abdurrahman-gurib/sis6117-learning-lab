@@ -369,3 +369,4 @@ ol.steps li::marker{font-weight:700;color:var(--t)}
 .ans ol,.ans ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
 .stp{line-height:1.7;max-width:80ch}
 .stp .formula,.stp .scroll-x{margin-top:8px}
+.opts{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:4px;list-style:circle}

@@ -184,12 +184,14 @@ VIEWS.drill = { c: "--c-exam", html() {
 
 VIEWS.papers = { c: "--c-paper", html() {
   return heroHTML("WRT", `<span class="tag">${IC.pin}1 hour · 4 questions × 10 marks</span>`, "Written mock papers", "Write your answers on paper against the clock, then open each model answer and mark yourself. <b>Marks = points</b>: a 3-mark part wants three clear points.") +
-    block("Papers", "Choose a paper", `<div class="cardlist">${PAPERS.map((p, i) => `<a class="mcard" href="#paper/${i + 1}"><b>${p.name}</b><span>${p.qs.map(q => q.t.split("· ")[1]).join(" · ")}</span></a>`).join("")}</div>`) +
+    block("Revision class", "Sample papers from the revision class", `<p>The two sample question papers handed out in the revision class, with worked answers.</p><div class="cardlist">${PAPERS.map((p, i) => p.real ? `<a class="mcard" href="#paper/${i + 1}"><b>${p.name}</b><span>${p.tag}</span></a>` : "").join("")}</div>`) +
+    block("Papers", "Choose a mock paper", `<div class="cardlist">${PAPERS.map((p, i) => p.real ? "" : `<a class="mcard" href="#paper/${i + 1}"><b>${p.name}</b><span>${p.qs.map(q => q.t.split("· ")[1]).join(" · ")}</span></a>`).join("")}</div>`) +
     block("Method", "How to score in a written answer", `<div class="th">${OL(["Read all four questions first and start with your strongest.", "Give one point per mark, each with a short reason or example.", "Use the words of the scenario in every point (the hospital, the insurer).", "For calculations write the formula, substitute, then give the result.", "Draw small labelled diagrams for pipelines and flows.", "Never leave a part blank: write the definition and one example."])}</div>`);
 } };
 VIEWS.paper = { c: "--c-paper", html(n) { const p = PAPERS[+n - 1]; if (!p) return VIEWS.papers.html();
   return `<div class="mock-bar"><b>${p.name}</b><span class="clock" id="pp-clock">60:00</span><button class="btn primary" id="pp-start">Start 60-minute timer</button><button class="btn" id="pp-show" style="margin-left:auto">Open all model answers</button></div>` +
-    p.qs.map(q => block("10 marks", q.t, q.parts.map((pt, k) => `<div class="mq"><span class="mk">(${"abcde"[k]}) · ${pt[1]} mark${pt[1] > 1 ? "s" : ""}</span><div>${pt[0]}</div><details class="sol"><summary>Show model answer</summary><div class="th"><div class="ans">${pt[2]}</div></div></details></div>`).join(""))).join("") +
+    (p.note ? `<div class="verdict mid"><b>About this paper:</b> ${p.note}</div>` : "") +
+    p.qs.map(q => block(q.m || "10 marks", q.t, (q.intro ? `<p>${q.intro}</p>` : "") + q.parts.map((pt, k) => `<div class="mq"><span class="mk">${pt[3] || `(${"abcdefgh"[k]})`} · ${pt[1]} mark${pt[1] > 1 ? "s" : ""}</span><div>${pt[0]}</div><details class="sol"><summary>Show model answer</summary><div class="th"><div class="ans">${pt[2]}</div></div></details></div>`).join(""))).join("") +
     `<div class="row"><a class="btn" href="#papers">← All papers</a>${+n < PAPERS.length ? `<a class="btn primary" href="#paper/${+n + 1}">Next paper →</a>` : ""}</div>`;
 }, mount() {
   let left = 3600; const c = $("#pp-clock");
